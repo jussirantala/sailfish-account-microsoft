@@ -22,6 +22,15 @@ Most sign-ins with a password and a code fit within 5 minutes.
 *Federated* sign-ins often don't, for example
 "Sign in with GitHub" followed by GitHub's two-factor prompt.
 
+## When to apply it
+
+On the original Jolla devices, Microsoft's sign-in goes through their
+general login page (often "Sign in with GitHub", plus two-factor), which
+can take several minutes on a first sign-in. The limits are shorter than
+that, so on those devices it's worth raising them **before the first
+sign-in attempt** rather than after a failure. Other devices, or a Microsoft
+login that answers in seconds, don't need it.
+
 ## Optional patch
 
 The package installs `patch-jolla-signon-timeouts` but never runs it. The
