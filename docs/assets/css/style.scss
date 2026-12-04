@@ -40,8 +40,6 @@ html, body {
   border-bottom: 3px solid #0078d4;
   padding: 1.25rem 1rem;
   text-align: left;
-  max-width: 64rem;
-  margin: 0 auto;
 }
 .page-header .project-name {
   color: #f0f6fc;
@@ -62,8 +60,17 @@ html, body {
   font-size: 0.85rem;
 }
 
+// Line the header text up with .main-content, which cayman pads 1rem / 4rem / 6rem
+// (small / medium / large) inside a centred 64rem column.
+@media screen and (min-width: 42em) and (max-width: 64em) {
+  .page-header { padding: 1.5rem 4rem; }
+}
 @media screen and (min-width: 64em) {
-  .page-header { padding: 1.5rem 2rem; }
+  .page-header {
+    padding: 1.5rem 6rem;
+    padding-left: calc((100% - 64rem) / 2 + 6rem);
+    padding-right: calc((100% - 64rem) / 2 + 6rem);
+  }
 }
 
 .page-header .btn {
