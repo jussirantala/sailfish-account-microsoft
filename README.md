@@ -40,7 +40,8 @@ Then *Settings → Accounts → Add account → Microsoft*.
 | Adding the account (sign-in, consent, token exchange) | ✅ works. This account needed the [time limit patch](https://jussirantala.github.io/sailfish-account-microsoft/time-limits.html) because its sign-in takes about 10 minutes |
 | Receiving mail (IMAP sync of folders and messages) | ✅ works |
 | Sending mail (SMTP) | ✅ works |
-| Account settings page, *Update log-in details*, error page after a failed sign-in | not tested yet |
+| Account settings page | ✅ works |
+| *Update log-in details*, error page after a failed sign-in | not tested yet |
 | Other Sailfish OS versions, devices, `@outlook.com` / `@hotmail.com` addresses | not tested; should work the same (same endpoints) |
 
 Reports from other devices and addresses are welcome in the
