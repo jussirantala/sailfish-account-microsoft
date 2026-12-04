@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jekyll (docs/)
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Build output
+/RPMS/
+/output/
+*.rpm
+
+# Editors / OS
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,7 @@
+title: Microsoft mail for Sailfish OS
+description: Outlook.com / Hotmail / Live email on Sailfish OS with OAuth2
+theme: jekyll-theme-cayman
+github:
+  repository_url: https://github.com/jussirantala/sailfish-account-microsoft
+  zip_url: https://github.com/jussirantala/sailfish-account-microsoft/releases/latest
+show_downloads: true

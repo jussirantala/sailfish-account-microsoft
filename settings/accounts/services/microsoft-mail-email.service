@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<service id="microsoft-mail-email">
+    <type>e-mail</type>
+    <name>Email</name>
+    <icon>image://theme/graphic-service-generic-mail</icon>
+    <provider>microsoft-mail</provider>
+
+    <template>
+        <!-- Same mail defaults as the stock google-gmail service: QMF account type/status,
+             and the Buteo "syncemail" profile template so scheduled sync is set up. -->
+        <setting name="type" type="i">8</setting>
+        <setting name="status" type="t">10232</setting>
+        <setting name="signatureEnabled" type="b">true</setting>
+        <setting name="signature"></setting>
+        <setting name="fullName"></setting>
+        <setting name="enabled" type="b">true</setting>
+        <setting name="canTransmit" type="b">true</setting>
+        <setting name="iconPath" type="s">image://theme/graphic-service-generic-mail</setting>
+        <setting name="sync_profile_templates" type="as">["syncemail"]</setting>
+        <group name="auth">
+            <setting name="method">oauth2</setting>
+            <setting name="mechanism">web_server</setting>
+            <group name="oauth2">
+                <group name="web_server">
+                    <setting name="Host">login.microsoftonline.com</setting>
+                    <setting name="AllowedSchemes" type="as">["https"]</setting>
+                    <setting name="AuthPath">consumers/oauth2/v2.0/authorize</setting>
+                    <setting name="TokenPath">consumers/oauth2/v2.0/token</setting>
+                    <setting name="ResponseType">code</setting>
+                    <setting name="Scope" type="as">["offline_access","https://outlook.office.com/IMAP.AccessAsUser.All","https://outlook.office.com/SMTP.Send"]</setting>
+                    <setting name="RedirectUri">https://ipv4.jolla.com/online/status.html</setting>
+                </group>
+            </group>
+        </group>
+    </template>
+</service>

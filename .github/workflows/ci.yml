@@ -1,0 +1,33 @@
+# Static checks on every push and pull request: XML is well-formed, the Python
+# tools compile and pass their tests, and every packaged file exists.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XML well-formed
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils >/dev/null
+          xmllint --noout settings/accounts/providers/*.provider settings/accounts/services/*.service
+
+      - name: Python tools
+        run: |
+          python3 -m py_compile tools/microsoft-mail-set-client-id tools/patch-jolla-signon-timeouts
+          python3 -I tests/test_tools.py
+
+      - name: Spec lists every file
+        run: |
+          for f in $(git ls-files settings tools); do
+            grep -q "$f" rpm/sailfish-account-microsoft.spec || { echo "::error::$f not installed by the spec"; exit 1; }
+          done

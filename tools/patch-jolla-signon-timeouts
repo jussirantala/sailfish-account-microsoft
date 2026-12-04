@@ -1,0 +1,172 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Raise Jolla's sign-in time limits (device-local binary patch, optional).
+
+Jolla's embedded OAuth sign-in has two hard-coded limits that end a sign-in
+silently ("Access grant not present"):
+
+  * libjollasignonuiservice-qt5: SignonUiService::openListeningPort() starts a
+    QTimer of 300000 ms (5 minutes).
+  * libjollasignontrampolineservice-qt5: TrampolineService::queryDialog() and
+    refreshDialog() forward signond's request to the in-process sign-in view with
+    QDBusConnection::asyncCall(msg, 600000), i.e. 10 minutes.
+
+A Microsoft sign-in that goes through a federated provider (GitHub, ...) plus
+two-factor authentication easily takes longer. This tool rewrites the
+millisecond constants (a movz/movk pair per site) in the installed libraries.
+
+Only the exact aarch64 builds listed in TARGETS are supported: the original
+file must match the known SHA-256, or be a file previously patched by this tool
+(same bytes everywhere except the patched instructions). Originals are kept in
+BACKUP_DIR. A system update replaces the libraries and undoes the patch.
+
+Usage (as root):
+  patch-jolla-signon-timeouts status
+  patch-jolla-signon-timeouts apply [--minutes N]     (default 60)
+  patch-jolla-signon-timeouts restore
+
+Afterwards, as the normal user: systemctl --user restart jolla-signon-ui,
+and close Settings so it reloads the library.
+"""
+import argparse
+import hashlib
+import os
+import shutil
+import struct
+import sys
+
+BACKUP_DIR = "/var/lib/sailfish-account-microsoft/orig"
+
+# path, sha256 of the original file, [(movz offset, movk offset, register)], original ms
+TARGETS = [
+    {
+        "name": "sign-in view timer",
+        "path": "/usr/lib64/libjollasignonuiservice-qt5.so.0.4.23",
+        "sha256": "d251b0ed23216f810af7aef33a9ac0eea39c9e0e1af803ca5b3d701173a0c364",
+        "sites": [(0x166E4, 0x166EC, 1)],
+        "orig_ms": 300000,
+    },
+    {
+        "name": "sign-in UI service call timeout",
+        "path": "/usr/lib64/libjollasignontrampolineservice-qt5.so.0.4.23",
+        "sha256": "47cee06849c95e15dee1c5db405b57e25faa82f6e94e6a660d374dfa42bad45b",
+        "sites": [(0x89A0, 0x89B0, 2), (0x8C60, 0x8C70, 2)],
+        "orig_ms": 600000,
+    },
+]
+
+
+def movz(rd, imm16):
+    return 0x52800000 | (imm16 << 5) | rd
+
+
+def movk16(rd, imm16):
+    return 0x72A00000 | (imm16 << 5) | rd
+
+
+def decode_ms(data, site):
+    a, b, rd = site
+    w1, w2 = struct.unpack_from("<I", data, a)[0], struct.unpack_from("<I", data, b)[0]
+    if (w1 & 0xFFE0001F) != (0x52800000 | rd) or (w2 & 0xFFE0001F) != (0x72A00000 | rd):
+        return None
+    return ((w2 >> 5) & 0xFFFF) << 16 | ((w1 >> 5) & 0xFFFF)
+
+
+def read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_ms(data, sites, ms):
+    out = bytearray(data)
+    for a, b, rd in sites:
+        struct.pack_into("<I", out, a, movz(rd, ms & 0xFFFF))
+        struct.pack_into("<I", out, b, movk16(rd, ms >> 16))
+    return bytes(out)
+
+
+def backup_path(t):
+    return os.path.join(BACKUP_DIR, os.path.basename(t["path"]) + ".orig")
+
+
+def load_original(t):
+    """Return the original bytes (from the file or the backup), or exit."""
+    data = read(t["path"])
+    if sha256(data) == t["sha256"]:
+        return data
+    # A patched file: putting the original constant back must give the known original.
+    if all(decode_ms(data, s) is not None for s in t["sites"]):
+        orig = write_ms(data, t["sites"], t["orig_ms"])
+        if sha256(orig) == t["sha256"]:
+            return orig
+    sys.exit("%s: unknown build (sha256 %s); not touching it" % (t["path"], sha256(data)))
+
+
+def install(path, data):
+    tmp = path + ".new"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    st = os.stat(path)
+    os.chmod(tmp, st.st_mode & 0o7777)
+    os.chown(tmp, st.st_uid, st.st_gid)
+    os.rename(tmp, path)  # atomic; running processes keep the old mapping
+
+
+def cmd_status(_):
+    for t in TARGETS:
+        if not os.path.exists(t["path"]):
+            print("%s: %s missing" % (t["name"], t["path"]))
+            continue
+        data = read(t["path"])
+        vals = [decode_ms(data, s) for s in t["sites"]]
+        state = "original" if sha256(data) == t["sha256"] else "patched/unknown"
+        print("%s: %s, %s ms" % (t["name"], state, ", ".join(str(v) for v in vals)))
+
+
+def cmd_apply(args):
+    ms = args.minutes * 60000
+    if not 1 <= args.minutes <= 1000:
+        sys.exit("--minutes must be 1..1000")
+    if os.geteuid() != 0:
+        sys.exit("run as root")
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    for t in TARGETS:
+        orig = load_original(t)
+        bp = backup_path(t)
+        if not os.path.exists(bp):
+            with open(bp, "wb") as f:
+                f.write(orig)
+        new = write_ms(orig, t["sites"], max(ms, t["orig_ms"]))
+        install(t["path"], new)
+        print("%s: %d ms (was %d)" % (t["name"], max(ms, t["orig_ms"]), t["orig_ms"]))
+    print("Now, as the normal user: systemctl --user restart jolla-signon-ui; then close Settings.")
+
+
+def cmd_restore(_):
+    if os.geteuid() != 0:
+        sys.exit("run as root")
+    for t in TARGETS:
+        orig = load_original(t)
+        install(t["path"], orig)
+        print("%s: restored" % t["name"])
+    print("Now, as the normal user: systemctl --user restart jolla-signon-ui; then close Settings.")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status").set_defaults(func=cmd_status)
+    a = sub.add_parser("apply")
+    a.add_argument("--minutes", type=int, default=60)
+    a.set_defaults(func=cmd_apply)
+    sub.add_parser("restore").set_defaults(func=cmd_restore)
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

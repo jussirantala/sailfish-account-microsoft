@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Store the Entra application (client) id for the Microsoft mail account.
+
+QMF's SSO credentials plugin and the account setup page read the id with
+SailfishKeyProvider_storedKey("microsoft-mail", "microsoft-mail-email",
+"client_id"). libsailfishkeyprovider only reads xor+base64 encoded keys, from
+/usr/share/libsailfishkeyprovider/storedkeys.ini or from drop-in files in
+storedkeys.d/, so this writes such a drop-in (group privileged, mode 0440).
+
+Usage (as root):  microsoft-mail-set-client-id CLIENT_ID [OUTPUT_FILE]
+"""
+import base64
+import grp
+import os
+import re
+import secrets
+import sys
+
+PROVIDER_SERVICE = "microsoft-mail/microsoft-mail-email"
+DEFAULT_OUT = "/usr/share/libsailfishkeyprovider/storedkeys.d/microsoft-mail.ini"
+
+
+def xor_b64(value, key):
+    data = bytes(b ^ key[i % len(key)] for i, b in enumerate(value.encode("ascii")))
+    return base64.b64encode(data).decode("ascii")
+
+
+def main():
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__.strip().splitlines()[-1])
+    client_id = sys.argv[1].strip()
+    if not re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", client_id):
+        sys.exit("not an Entra application (client) id: %r" % client_id)
+    out = sys.argv[2] if len(sys.argv) == 3 else DEFAULT_OUT
+
+    # Key bytes that never equal an id character, so the xor never yields NUL
+    # (the library returns the decoded value as a C string).
+    alphabet = "ghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ"
+    key = "".join(secrets.choice(alphabet) for _ in range(24))
+
+    text = ("[encoding]\n"
+            "%s/scheme=xor\n"
+            "%s/key=%s\n"
+            "[encodedkeys]\n"
+            "%s/client_id=%s\n") % (PROVIDER_SERVICE, PROVIDER_SERVICE, key,
+                                    PROVIDER_SERVICE, xor_b64(client_id, key.encode()))
+
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = out + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    if out == DEFAULT_OUT:
+        gid = grp.getgrnam("privileged").gr_gid
+        os.chown(tmp, 0, gid)
+        os.chmod(tmp, 0o440)
+        d = os.path.dirname(out)
+        os.chown(d, 0, gid)
+        os.chmod(d, 0o750)
+    os.replace(tmp, out)
+    print("client id stored in", out)
+
+
+if __name__ == "__main__":
+    main()

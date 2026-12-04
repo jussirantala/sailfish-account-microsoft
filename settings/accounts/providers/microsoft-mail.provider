@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<!DOCTYPE provider>
+<provider version="1.0" id="microsoft-mail">
+    <name>Microsoft</name>
+    <description>Microsoft personal email (Outlook, Hotmail, Live)</description>
+    <icon>image://theme/graphic-service-generic-mail</icon>
+
+    <template>
+        <group name="auth">
+            <setting name="method">oauth2</setting>
+            <setting name="mechanism">web_server</setting>
+        </group>
+    </template>
+
+    <tags>
+        <tag>user-group:account-email</tag>
+    </tags>
+</provider>
