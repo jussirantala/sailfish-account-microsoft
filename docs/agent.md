@@ -12,7 +12,11 @@ example [Pi](https://github.com/badlogic/pi-mono) in a terminal, with
 developer mode on), paste the prompt below. It handles the whole setup:
 it checks the phone, installs the package, walks you through the Microsoft
 app registration, stores the client id, helps you add the account,
-checks that mail syncs, and fixes the usual problems along the way.
+checks that mail syncs, and fixes the usual problems along the way. If
+something still fails, it writes an error report with the secrets
+removed and, with your OK, files it as a
+[GitHub issue](https://github.com/jussirantala/sailfish-account-microsoft/issues)
+or saves it to a file for you.
 
 The agent asks you before anything that needs root or your input, and it
 can't tap the screen for you. It tells you what to tap.
@@ -79,7 +83,32 @@ Steps:
    `journalctl --user -u messageserver5` and the sign-in output in
    `journalctl --user`, find the cause and fix it, explaining what you found.
    Redact secrets.
-8. Finish with a summary: what was installed and changed, whether the time
+8. Error report: if a step still fails after you tried to fix it, or I ask
+   for one, write a bug report in Markdown with:
+   - title: one line describing the failure
+   - what failed and at which step, what I did in the UI, what you tried
+   - phone model, Sailfish OS version, architecture
+   - versions (`rpm -q`) of sailfish-account-microsoft, jolla-settings-accounts,
+     nemo-qml-plugin-email, libsailfishkeyprovider, signon-plugin-oauth2,
+     libjollasignonuiservice-qt5, libjollasignontrampolineservice-qt5
+   - `patch-jolla-signon-timeouts status` output
+   - the account's provider and enabled state from ag-tool, and whether the
+     syncemail profile exists
+   - the relevant log lines (at most ~50), trimmed to the failure.
+   Before showing it, remove every access token, refresh token,
+   authorization code, cookie, password and the client id, and replace my
+   email address(es) with you@example.com. Show me the whole report and ask
+   whether to submit it. Only with my OK:
+   a) if `gh` is installed and logged in, run
+      `gh issue create -R jussirantala/sailfish-account-microsoft
+      --title "<title>" --body-file <report file>`, then give me the link;
+   b) otherwise save it to ~/sailfish-account-microsoft-report-<date>.md, tell
+      me the path, and give me
+      https://github.com/jussirantala/sailfish-account-microsoft/issues/new
+      so I can paste it in (or a prefilled ?title=...&body=... link if it is
+      short enough, under ~6000 characters URL-encoded).
+   If I say no, still save the file and tell me where it is.
+9. Finish with a summary: what was installed and changed, whether the time
    limit patch was applied (and that an OS update removes it), and how to
    undo everything (`pkcon remove sailfish-account-microsoft`,
    `patch-jolla-signon-timeouts restore`).
