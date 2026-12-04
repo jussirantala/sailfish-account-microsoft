@@ -8,13 +8,31 @@ title: Register the Entra application
 # Register the Entra application
 
 Microsoft only lets registered applications request mail access. Each user
-registers their own (free) application and stores its *client id* on the
+registers their own application and stores its *client id* on the
 phone. No client secret is involved: the app is a *public client* using PKCE.
 
-Anyone with a personal Microsoft account can do this:
+## You need an Entra directory
 
-1. Open <https://entra.microsoft.com> and sign in with your Microsoft account.
-   If asked, create a (free) directory.
+An app registration has to live in an Entra **directory** (tenant). A
+plain personal Microsoft account doesn't come with one, so use one of:
+
+- **A work or school directory** where you're allowed to register apps.
+  Many organisations turn this off for normal users.
+- **A directory of your own**, for example by signing up for a free Azure
+  account. Microsoft asks for a card for identity verification.
+
+It doesn't matter which directory hosts the app. Its **audience** setting
+(step 4 below) decides who can sign in, so an app in a work directory still
+works for your personal `@hotmail.com` address.
+
+Keep in mind that the directory's admins can see, change or delete the app.
+If it's deleted, sign-in and mail sync stop until you register a new one
+and [store its id](install.html#2-store-your-client-id).
+
+## Register the app
+
+1. Open <https://entra.microsoft.com>, sign in, and switch to the directory
+   you'll use (your profile picture → *Switch directory*).
 2. Go to **Identity → Applications → App registrations → New registration**.
 3. **Name:** anything, for example `Sailfish Mail`.
 4. **Supported account types:** *Personal Microsoft accounts only*.

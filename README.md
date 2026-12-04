@@ -32,12 +32,23 @@ that would need a Microsoft Graph sync plugin).
   stored once with `libsailfishkeyprovider` (see 2); the setup page and
   QMF (at sync time) both read it from there.
 
-## 1. Register the Entra application (one time, free)
+## 1. Register the Entra application (one time)
 
-Anyone with a personal Microsoft account can do this:
+An Entra app registration must live in an Entra **directory (tenant)**. A
+plain personal Microsoft account doesn't have one, so you need one of:
 
-1. Go to https://entra.microsoft.com → Identity → Applications →
-   App registrations → New registration.
+- a work or school directory where you're allowed to register apps
+  (many organisations block this), or
+- a directory of your own, for example by signing up for a free Azure
+  account (asks for a card for verification).
+
+The app's **audience** is what matters, not which directory hosts it: set
+to personal accounts, it signs in any `@outlook.com` / `@hotmail.com` /
+`@live.*` address. Note that the directory's admins can see, change or
+delete the app; if they delete it, sign-in and sync stop working.
+
+1. Go to https://entra.microsoft.com, switch to the directory you'll use →
+   Identity → Applications → App registrations → New registration.
 2. Name: anything (e.g. "Sailfish Mail").
 3. Supported account types: **Personal Microsoft accounts only**.
 4. Redirect URI: platform **Mobile and desktop applications** (public

@@ -27,7 +27,7 @@ Not supported:
 
 ## Pages
 
-1. [Register the Entra application](setup.html): one time, free, 5 minutes
+1. [Register the Entra application](setup.html): one time, needs an Entra directory
 2. [Install and add the account](install.html)
 3. [Sign-in time limits](time-limits.html): when sign-in fails with
    "Access grant not present"
