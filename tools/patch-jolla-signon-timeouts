@@ -123,7 +123,13 @@ def cmd_status(_):
             continue
         data = read(t["path"])
         vals = [decode_ms(data, s) for s in t["sites"]]
-        state = "original" if sha256(data) == t["sha256"] else "patched/unknown"
+        if sha256(data) == t["sha256"]:
+            state = "original"
+        elif all(v is not None for v in vals) and \
+                sha256(write_ms(data, t["sites"], t["orig_ms"])) == t["sha256"]:
+            state = "patched"
+        else:
+            state = "unknown build, not supported"
         print("%s: %s, %s ms" % (t["name"], state, ", ".join(str(v) for v in vals)))
 
 
