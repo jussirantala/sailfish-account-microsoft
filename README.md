@@ -24,6 +24,11 @@ devel-su pkcon install-local sailfish-account-microsoft-*.noarch.rpm   # from Re
 devel-su microsoft-mail-set-client-id YOUR_CLIENT_ID
 ```
 
+On an original Jolla device, expect Microsoft's sign-in to go through
+"Sign in with GitHub" and take several minutes; consider Jolla's
+[sign-in time limits](https://jussirantala.github.io/sailfish-account-microsoft/time-limits.html)
+*before* the first attempt.
+
 Then *Settings → Accounts → Add account → Microsoft*.
 
 ## Tested on
