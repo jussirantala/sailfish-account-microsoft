@@ -19,6 +19,10 @@ accounts; use the built-in Exchange account for those.
 
 ## Quick start
 
+Before you start: turn on developer mode on the phone and
+[register an Entra application](https://jussirantala.github.io/sailfish-account-microsoft/setup.html)
+to get your client id.
+
 ```
 devel-su pkcon install-local sailfish-account-microsoft-*.noarch.rpm   # from Releases
 devel-su microsoft-mail-set-client-id YOUR_CLIENT_ID

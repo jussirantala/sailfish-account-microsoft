@@ -8,7 +8,7 @@ title: Install with an AI agent
 # Install with an AI agent
 
 If you run a coding agent with shell and root access (for example
-[Pi](https://github.com/badlogic/pi-mono), with developer mode on), paste
+[Pi](https://github.com/earendil-works/pi), with developer mode on), paste
 the prompt below. It handles the whole setup: it checks the phone, installs
 the package, walks you through the Microsoft app registration, stores the
 client id, helps you add the account, checks that mail syncs, and fixes
@@ -19,6 +19,20 @@ or saves it to a file for you.
 
 The agent asks you before anything that needs root or your input, and it
 can't tap the screen for you. It tells you what to tap.
+
+## Before you start
+
+- **Root.** `devel-su` asks for your password on the terminal, and most
+  agents can't type into that prompt. Either set up `sudo` for your user
+  first, or let the agent hand you the few root commands to run yourself.
+  Never give your password to the agent.
+- **Privacy.** If the agent uses a cloud model, everything it reads (command
+  output, logs, file contents) is sent to that model's provider. The prompt
+  tells it to keep tokens and passwords out of its output, but mail logs can
+  still contain addresses and subjects.
+- **Entra app.** You need an Entra directory to register the app in, see
+  [Register the Entra application](setup.html). The agent walks you through
+  it, but it can't create the directory for you.
 
 ## Run it over SSH
 
@@ -51,9 +65,11 @@ Read the README and the docs pages before you start and follow them.
 Rules:
 - If I answer something after using the phone UI (what I saw, what I tapped,
   whether mail arrived), report that first, before you check anything yourself.
-- Use root via `devel-su` (or `sudo` if it is set up). If you need my root
-  password or anything else you don't know (addresses, ids), ask me; never
-  guess.
+- For root, use `sudo` if it works without a password prompt. Otherwise
+  give me the exact root command, I run it with `devel-su` myself and paste
+  you the output. Never ask for my password and never try to feed it to
+  `devel-su`. If you need anything else you don't know (addresses, ids),
+  ask me; never guess.
 - You can't tap the screen. When something must be done in the UI, tell me
   exactly what to tap, then wait for me to report back.
 - Explain each root command before running it. Don't change system files
@@ -71,17 +87,14 @@ Steps:
    anything looks incompatible before continuing.
 2. Install: download the newest .noarch.rpm from the GitHub releases
    (https://api.github.com/repos/jussirantala/sailfish-account-microsoft/releases/latest)
-   and install it with `pkcon install-local`. If there is no release yet,
-   download the source tarball of the main branch instead and install the
-   files exactly as the %install and %files sections of
-   rpm/sailfish-account-microsoft.spec describe (same paths, modes 644 for
-   data files, 755 for tools, owner root).
+   and install it with `pkcon install-local` (as root). If the release has
+   no .noarch.rpm, stop and tell me; don't install files by hand.
 3. Jolla's sign-in time limits, **before signing in**: if this looks like an
    original Jolla device — Sailfish OS 5.x from `/etc/os-release` and
    `rpm -q libjollasignonuiservice-qt5` shows a `0.4.x ... .jolla` build —
    then the Microsoft sign-in often goes through "Sign in with GitHub" and
-   can take several minutes, while Jolla's own sign-in gives up after 5
-   minutes (600 s on the older call). Read docs/time-limits.md and ask me
+   can take several minutes, while Jolla's sign-in view gives up after 5
+   minutes (and its D-Bus call after 10). Read docs/time-limits.md and ask me
    whether to raise those limits now, before any sign-in attempt, rather
    than after a failed one. If I agree:
    `patch-jolla-signon-timeouts status`, then `apply --minutes 60`, then
@@ -94,7 +107,8 @@ Steps:
    directory: a work/school one where I may register apps, or my own).
    Stress the two settings that matter: "Personal Microsoft accounts only"
    and redirect URI https://ipv4.jolla.com/online/status.html under the
-   "Mobile and desktop applications" platform (not Web). Ask me for the
+   "Public client/native (mobile & desktop)" platform, shown as "Mobile and
+   desktop applications" on the Authentication page (not Web). Ask me for the
    Application (client) ID and store it with
    `devel-su microsoft-mail-set-client-id <ID>`. Verify the file
    /usr/share/libsailfishkeyprovider/storedkeys.d/microsoft-mail.ini exists
@@ -106,7 +120,8 @@ Steps:
    privileged group, e.g. via devel-su) and check the new microsoft-mail
    account is enabled. Check that a syncemail-<id> Buteo profile exists
    under ~/.local/share/system/privileged/msyncd/sync/ (root needed to read).
-   Ask me to open the Mail app, or trigger a sync, and confirm mail arrives.
+   Ask me to open the Mail app and confirm mail arrives. If it doesn't, ask
+   me to open the account in Settings > Accounts, pull down and tap Sync.
    Then ask me to send a test mail to myself to check sending.
 7. If anything fails, read the troubleshooting page, check
    `journalctl --user -u messageserver5` and the sign-in output in
@@ -125,10 +140,14 @@ Steps:
      syncemail profile exists
    - the relevant log lines (at most ~50), trimmed to the failure.
    Before showing it, remove every access token, refresh token,
-   authorization code, cookie, password and the client id, and replace my
-   email address(es) with you@example.com. Show me the whole report and ask
+   authorization code, cookie, password and the client id, replace my
+   email address(es) with you@example.com, and remove IP addresses, the
+   device serial number and IMEI. Show me the whole report and ask
    whether to submit it. Only with my OK:
-   a) if `gh` is installed and logged in, run
+   a) if `gh` is installed and logged in, first search for an existing
+      issue (`gh issue list -R jussirantala/sailfish-account-microsoft
+      --state all -S "<keywords>"`). If one matches, show it to me and
+      offer to add the report as a comment instead. Otherwise run
       `gh issue create -R jussirantala/sailfish-account-microsoft
       --title "<title>" --body-file <report file>`, then give me the link;
    b) otherwise save it to ~/sailfish-account-microsoft-report-<date>.md, tell
@@ -139,8 +158,11 @@ Steps:
    If I say no, still save the file and tell me where it is.
 9. Finish with a summary: what was installed and changed, whether the time
    limit patch was applied (and that an OS update removes it), and how to
-   undo everything (`pkcon remove sailfish-account-microsoft`,
-   `patch-jolla-signon-timeouts restore`).
+   undo everything: delete the account in Settings > Accounts first, then
+   as root `pkcon remove sailfish-account-microsoft` (this also deletes the
+   stored client id) and, if the patch was applied,
+   `patch-jolla-signon-timeouts restore` followed by
+   `systemctl --user restart jolla-signon-ui` as my normal user.
 ```
 
 You can also do everything by hand: see [Register the Entra

@@ -27,8 +27,8 @@ The sign-in took longer than Jolla's limit. See
 
 **The account exists but no mail arrives.**
 Open the account in Settings, check that it's switched on, then pull down
-and choose **Sync**. If the account shows as signed out, use **Update sign
-in details**.
+and choose **Sync**. If the account shows as signed out, pull down and
+choose **Update log-in details**.
 
 **Sign-in is slow.**
 Microsoft's pages are heavy for the embedded browser. The email field is
