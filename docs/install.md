@@ -7,6 +7,8 @@ title: Install and add the account
 
 # Install and add the account
 
+Prefer to have it done for you? Use the [AI agent prompt](agent.html).
+
 ## 1. Install the package
 
 Download `sailfish-account-microsoft-*.noarch.rpm` from the

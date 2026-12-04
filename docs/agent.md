@@ -1,0 +1,89 @@
+---
+layout: default
+title: Install with an AI agent
+---
+
+[← Overview](./)
+
+# Install with an AI agent
+
+If you run a coding agent **on the phone** with shell and root access (for
+example [Pi](https://github.com/badlogic/pi-mono) in a terminal, with
+developer mode on), paste the prompt below. It handles the whole setup:
+it checks the phone, installs the package, walks you through the Microsoft
+app registration, stores the client id, helps you add the account,
+checks that mail syncs, and fixes the usual problems along the way.
+
+The agent asks you before anything that needs root or your input, and it
+can't tap the screen for you. It tells you what to tap.
+
+```text
+You are running on my Sailfish OS phone with shell access. Set up Microsoft
+personal email (Outlook.com / Hotmail / Live / MSN) for the stock Mail app
+using https://github.com/jussirantala/sailfish-account-microsoft
+(docs: https://jussirantala.github.io/sailfish-account-microsoft/).
+Read the README and the docs pages before you start and follow them.
+
+Rules:
+- Use root via `devel-su` (or `sudo` if it is set up). If you need my root
+  password or anything else you don't know (addresses, ids), ask me; never
+  guess.
+- You can't tap the screen. When something must be done in the UI, tell me
+  exactly what to tap, then wait for me to report back.
+- Explain each root command before running it. Don't change system files
+  except as described in the docs.
+- Never print or log access tokens, refresh tokens, authorization codes or
+  passwords. Redact them if they show up in output. If you turn on extra
+  logging, turn it off and delete those logs when done.
+- Keep a short log of what you did and tell me at the end how to undo it.
+
+Steps:
+1. Check the phone: Sailfish OS version (/etc/os-release), CPU architecture,
+   free space, network, and that developer mode / root works. Check that the
+   packages the spec requires are installed (jolla-settings-accounts,
+   nemo-qml-plugin-email, libsailfishkeyprovider, python3-base). Tell me if
+   anything looks incompatible before continuing.
+2. Install: download the newest .noarch.rpm from the GitHub releases
+   (https://api.github.com/repos/jussirantala/sailfish-account-microsoft/releases/latest)
+   and install it with `pkcon install-local`. If there is no release yet,
+   download the source tarball of the main branch instead and install the
+   files exactly as the %install and %files sections of
+   rpm/sailfish-account-microsoft.spec describe (same paths, modes 644 for
+   data files, 755 for tools, owner root).
+3. Client id: ask me whether I already have an Entra app registration. If
+   not, walk me through docs/setup.md step by step (it needs an Entra
+   directory: a work/school one where I may register apps, or my own).
+   Stress the two settings that matter: "Personal Microsoft accounts only"
+   and redirect URI https://ipv4.jolla.com/online/status.html under the
+   "Mobile and desktop applications" platform (not Web). Ask me for the
+   Application (client) ID and store it with
+   `devel-su microsoft-mail-set-client-id <ID>`. Verify the file
+   /usr/share/libsailfishkeyprovider/storedkeys.d/microsoft-mail.ini exists
+   with group privileged and mode 0440 (don't print its contents).
+4. Ask me whether my Microsoft sign-in is slow or goes through another
+   provider (e.g. "Sign in with GitHub" plus two-factor). If so, explain the
+   5/10 minute limits from docs/time-limits.md and offer to run
+   `patch-jolla-signon-timeouts status`, then `apply --minutes 60` and
+   `systemctl --user restart jolla-signon-ui` (as my normal user) only if I
+   agree. It only works on the builds it knows; if it refuses, don't force it.
+5. Tell me to close Settings completely, then: Settings > Accounts > Add
+   account > Microsoft, enter my address, finish Microsoft's pages and
+   accept the consent page. Wait for me.
+6. Verify: list accounts with `ag-tool list-accounts` (may need the
+   privileged group, e.g. via devel-su) and check the new microsoft-mail
+   account is enabled. Check that a syncemail-<id> Buteo profile exists
+   under ~/.local/share/system/privileged/msyncd/sync/ (root needed to read).
+   Ask me to open the Mail app, or trigger a sync, and confirm mail arrives.
+   Then ask me to send a test mail to myself to check sending.
+7. If anything fails, read the troubleshooting page, check
+   `journalctl --user -u messageserver5` and the sign-in output in
+   `journalctl --user`, find the cause and fix it, explaining what you found.
+   Redact secrets.
+8. Finish with a summary: what was installed and changed, whether the time
+   limit patch was applied (and that an OS update removes it), and how to
+   undo everything (`pkcon remove sailfish-account-microsoft`,
+   `patch-jolla-signon-timeouts restore`).
+```
+
+You can also do everything by hand: see [Register the Entra
+application](setup.html) and [Install and add the account](install.html).

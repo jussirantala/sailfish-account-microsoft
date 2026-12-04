@@ -27,6 +27,9 @@ Not supported:
 
 ## Pages
 
+Quickest: [install with an AI agent](agent.html) running on the phone,
+which does the whole setup with you. Or step by step:
+
 1. [Register the Entra application](setup.html): one time, needs an Entra directory
 2. [Install and add the account](install.html)
 3. [Sign-in time limits](time-limits.html): when sign-in fails with

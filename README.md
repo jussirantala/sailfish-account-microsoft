@@ -1,6 +1,8 @@
 # sailfish-account-microsoft
 
 Documentation: https://jussirantala.github.io/sailfish-account-microsoft/
+(includes a copy-paste [prompt for an AI agent](https://jussirantala.github.io/sailfish-account-microsoft/agent.html)
+that does the whole setup on the phone)
 
 Native email for **personal** Microsoft accounts (outlook.com, hotmail.com,
 live.com, live.it, ...) on Sailfish OS, using OAuth2 (XOAUTH2) for IMAP/SMTP.

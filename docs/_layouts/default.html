@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset="UTF-8">
+{% seo %}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f2a3d">
+    <meta name="color-scheme" content="dark">
+    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+  </head>
+  <body>
+    <a id="skip-to-content" href="#content">Skip to the content.</a>
+
+    <header class="page-header" role="banner">
+      <h1 class="project-name">{{ site.title }}</h1>
+      <h2 class="project-tagline">{{ site.description }}</h2>
+      <a href="{{ site.repo_url }}" class="btn">View on GitHub</a>
+      <a href="{{ site.repo_url }}/releases/latest" class="btn">Download RPM</a>
+      <a href="{{ '/agent.html' | relative_url }}" class="btn">Install with an AI agent</a>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      {{ content }}
+
+      <footer class="site-footer">
+        <span class="site-footer-owner"><a href="{{ site.repo_url }}">sailfish-account-microsoft</a> · BSD-3-Clause</span>
+        <span class="site-footer-credits">Not affiliated with Microsoft or Jolla.</span>
+      </footer>
+    </main>
+
+    <script>
+      // "Copy" button on every code block.
+      document.querySelectorAll("pre").forEach(function (pre) {
+        var btn = document.createElement("button");
+        btn.className = "copy-btn";
+        btn.type = "button";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", function () {
+          var text = pre.querySelector("code") ? pre.querySelector("code").innerText : pre.innerText;
+          var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1500); };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            document.execCommand("copy"); document.body.removeChild(ta); done();
+          }
+        });
+        var wrap = pre.closest("div.highlighter-rouge") || pre;
+        wrap.style.position = "relative";
+        wrap.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>
