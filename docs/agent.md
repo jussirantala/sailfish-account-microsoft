@@ -76,7 +76,20 @@ Steps:
    files exactly as the %install and %files sections of
    rpm/sailfish-account-microsoft.spec describe (same paths, modes 644 for
    data files, 755 for tools, owner root).
-3. Client id: ask me whether I already have an Entra app registration. If
+3. Jolla's sign-in time limits, **before signing in**: if this looks like an
+   original Jolla device — Sailfish OS 5.x from `/etc/os-release` and
+   `rpm -q libjollasignonuiservice-qt5` shows a `0.4.x ... .jolla` build —
+   then the Microsoft sign-in often goes through "Sign in with GitHub" and
+   can take several minutes, while Jolla's own sign-in gives up after 5
+   minutes (600 s on the older call). Read docs/time-limits.md and ask me
+   whether to raise those limits now, before any sign-in attempt, rather
+   than after a failed one. If I agree:
+   `patch-jolla-signon-timeouts status`, then `apply --minutes 60`, then
+   `systemctl --user restart jolla-signon-ui` as my normal user, and
+   `status` again to confirm. If the tool says the build isn't one it knows,
+   don't force it; mention the limit instead when we get to sign-in.
+   On other devices, skip this step unless my sign-in turns out to be slow.
+4. Client id: ask me whether I already have an Entra app registration. If
    not, walk me through docs/setup.md step by step (it needs an Entra
    directory: a work/school one where I may register apps, or my own).
    Stress the two settings that matter: "Personal Microsoft accounts only"
@@ -86,12 +99,6 @@ Steps:
    `devel-su microsoft-mail-set-client-id <ID>`. Verify the file
    /usr/share/libsailfishkeyprovider/storedkeys.d/microsoft-mail.ini exists
    with group privileged and mode 0440 (don't print its contents).
-4. Ask me whether my Microsoft sign-in is slow or goes through another
-   provider (e.g. "Sign in with GitHub" plus two-factor). If so, explain the
-   5/10 minute limits from docs/time-limits.md and offer to run
-   `patch-jolla-signon-timeouts status`, then `apply --minutes 60` and
-   `systemctl --user restart jolla-signon-ui` (as my normal user) only if I
-   agree. It only works on the builds it knows; if it refuses, don't force it.
 5. Tell me to close Settings completely, then: Settings > Accounts > Add
    account > Microsoft, enter my address, finish Microsoft's pages and
    accept the consent page. Wait for me.
