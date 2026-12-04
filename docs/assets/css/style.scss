@@ -1,0 +1,42 @@
+---
+---
+
+// Always-dark variant of jekyll-theme-cayman.
+$header-bg-color: #0f2a3d;
+$header-bg-color-secondary: #123d2c;
+$section-headings-color: #4fc3a1;
+$body-text-color: #c9d1d9;
+$body-link-color: #58a6ff;
+$blockquote-text-color: #8b949e;
+$code-bg-color: #161b22;
+$code-text-color: #e6edf3;
+$border-color: #30363d;
+$table-border-color: #30363d;
+$hr-border-color: #30363d;
+
+@import "{{ site.theme }}";
+
+:root { color-scheme: dark; }
+
+html, body {
+  background-color: #0d1117;
+  color: $body-text-color;
+}
+
+.main-content {
+  h1, h2, h3, h4, h5, h6 { color: $section-headings-color; }
+  code { background-color: $code-bg-color; color: $code-text-color; }
+  pre, .highlight { background-color: $code-bg-color; border-color: $border-color; }
+  pre > code { color: $code-text-color; }
+  table th, table td { border-color: $table-border-color; }
+  table tr:nth-child(2n) { background-color: #161b22; }
+  blockquote { border-left-color: $border-color; }
+  hr { background-color: $hr-border-color; }
+  .site-footer { border-top-color: $border-color; }
+}
+
+.page-header .btn {
+  color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
