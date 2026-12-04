@@ -7,19 +7,39 @@ title: Install with an AI agent
 
 # Install with an AI agent
 
-If you run a coding agent **on the phone** with shell and root access (for
-example [Pi](https://github.com/badlogic/pi-mono) in a terminal, with
-developer mode on), paste the prompt below. It handles the whole setup:
-it checks the phone, installs the package, walks you through the Microsoft
-app registration, stores the client id, helps you add the account,
-checks that mail syncs, and fixes the usual problems along the way. If
-something still fails, it writes an error report with the secrets
-removed and, with your OK, files it as a
+If you run a coding agent with shell and root access (for example
+[Pi](https://github.com/badlogic/pi-mono), with developer mode on), paste
+the prompt below. It handles the whole setup: it checks the phone, installs
+the package, walks you through the Microsoft app registration, stores the
+client id, helps you add the account, checks that mail syncs, and fixes
+the usual problems along the way. If something still fails, it writes an
+error report with the secrets removed and, with your OK, files it as a
 [GitHub issue](https://github.com/jussirantala/sailfish-account-microsoft/issues)
 or saves it to a file for you.
 
 The agent asks you before anything that needs root or your input, and it
 can't tap the screen for you. It tells you what to tap.
+
+## Run it over SSH
+
+Two of the steps (adding the account, checking mail in the Mail app) happen
+in *Settings* and *Mail* on the phone, and those apps cover the whole
+screen. So the agent's questions and its command output would be hidden
+behind them.
+
+Run the agent in a terminal on **another machine**, connected to the phone
+over SSH. You keep both at once: the phone screen for the taps, the terminal
+for the agent. It tells you what to tap, you tap it on the phone, then type
+the result in the terminal.
+
+```bash
+ssh defaultuser@<phone-ip>          # root steps: devel-su inside
+```
+
+For the same reason, tell the agent to wait for your report before it
+checks anything itself. Running the agent on the phone still works
+for the command-only parts; just bring the terminal into view (or read it
+over a second SSH session) before answering.
 
 ```text
 You are running on my Sailfish OS phone with shell access. Set up Microsoft
@@ -29,6 +49,8 @@ using https://github.com/jussirantala/sailfish-account-microsoft
 Read the README and the docs pages before you start and follow them.
 
 Rules:
+- If I answer something after using the phone UI (what I saw, what I tapped,
+  whether mail arrived), report that first, before you check anything yourself.
 - Use root via `devel-su` (or `sudo` if it is set up). If you need my root
   password or anything else you don't know (addresses, ids), ask me; never
   guess.
