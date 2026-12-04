@@ -26,6 +26,26 @@ devel-su microsoft-mail-set-client-id YOUR_CLIENT_ID
 
 Then *Settings → Accounts → Add account → Microsoft*.
 
+## Tested on
+
+| | |
+|---|---|
+| Device | Jolla Phone (aarch64) |
+| OS | Sailfish OS 5.2.0.22 (Finlayson) |
+| Sign-in libraries | `libjollasignonuiservice-qt5` / `libjollasignontrampolineservice-qt5` 0.4.23 |
+| Account | personal `@live.it` address, signed in through GitHub with two-factor |
+
+| Feature | Status |
+|---|---|
+| Adding the account (sign-in, consent, token exchange) | ✅ works. This account needed the [time limit patch](https://jussirantala.github.io/sailfish-account-microsoft/time-limits.html) because its sign-in takes about 10 minutes |
+| Receiving mail (IMAP sync of folders and messages) | ✅ works |
+| Sending mail (SMTP) | not tested yet |
+| Account settings page, *Update log-in details*, error page after a failed sign-in | not tested yet |
+| Other Sailfish OS versions, devices, `@outlook.com` / `@hotmail.com` addresses | not tested; should work the same (same endpoints) |
+
+Reports from other devices and addresses are welcome in the
+[issues](https://github.com/jussirantala/sailfish-account-microsoft/issues).
+
 ## Repository
 
 | Path | Contents |
@@ -35,8 +55,6 @@ Then *Settings → Accounts → Add account → Microsoft*.
 | `rpm/` | Package spec (noarch) |
 | `tests/` | Unit tests for the tools (`python3 -I tests/test_tools.py`) |
 | `docs/` | GitHub Pages site |
-
-Tested on a Jolla Phone with Sailfish OS 5.2.0.22.
 
 ## License
 
